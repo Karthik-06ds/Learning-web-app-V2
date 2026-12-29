@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Functions: read and understand</title>
+<meta name="claude:search" content="A short lesson on functions, domain, codomain and range using a taxi fare example. Learners read, answer multiple-choice questions, view arrow diagrams and write their own function. Progress is saved in the browser.">
+<meta name="claude:search" content="A short interactive lesson on mathematical functions using a taxi fare example. Learners read, answer multiple-choice questions and write their own function, with arrow diagrams of domain, codomain and range.">
+<style>
+:root{--bg:#f7f8fc;--card:#fff;--ink:#1c2033;--soft:#5b6178;--line:#dfe2ee;--accent:#4b45c6;--tint:#eeedfc;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12141f;--card:#1b1e2c;--ink:#eef0fa;--soft:#a8adc4;--line:#32364a;--accent:#a9a4ff;--tint:#2a2850}}
+:root[data-theme="dark"]{--bg:#12141f;--card:#1b1e2c;--ink:#eef0fa;--soft:#a8adc4;--line:#32364a;--accent:#a9a4ff;--tint:#2a2850}
+:root{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:20px 18px 48px}
+header{font-weight:700;font-size:.95rem;color:var(--accent);border-bottom:2px solid var(--line);padding-bottom:12px}
+progress{width:100%;height:6px;margin:14px 0;accent-color:var(--accent)}
+h1{font-size:1.5rem;margin:8px 0 14px}
+p{margin:12px 0}
+.key{background:var(--tint);border-left:5px solid var(--accent);padding:14px 16px;font-weight:700;margin:18px 0}
+svg{display:block;width:100%;max-width:360px;margin:18px auto;fill:var(--ink);font-size:15px}
+button,input{font:inherit;color:inherit;width:100%;padding:13px 16px;margin-top:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);text-align:left}
+button{cursor:pointer}
+button.go{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700;text-align:center}
+button.link{background:none;border:0;color:var(--soft);text-align:center;font-size:.9rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:block;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<header>Read and understand.<br>Then explain to yourself what you understood in an easy way.</header>
+<progress id="bar" max="9" aria-label="Lesson progress"></progress>
+<div id="screen" aria-live="polite"></div>
+<button class="link" id="back">Back</button>
+<button class="link" id="reset">Start again</button>
+</main>
+<script>
+let s={step:0,help:false,a:{}};
+try{s=Object.assign(s,JSON.parse(localStorage.getItem('fnLesson')))}catch(e){}
+const save=()=>{try{localStorage.setItem('fnLesson',JSON.stringify(s))}catch(e){}};
+const key=t=>`<div class="key">Key idea<br>${t}</div>`;
+const t=(x,y,v,b)=>`<text x="${x}" y="${y}" text-anchor="middle"${b?' font-weight="700"':''}>${v}</text>`;
+
+function diagram(mode){
+  const on=c=>c?'fill="var(--tint)" stroke="var(--accent)" stroke-width="3"':'fill="none" stroke="var(--soft)" stroke-width="1.5"';
+  let g=`<svg viewBox="0 0 320 250" role="img" aria-label="Arrow diagram of f(x)=10x from the domain to the codomain. 1, 2, 3 go to 10, 20, 30. Nothing goes to 3 in the codomain.">
+  <defs><marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="var(--accent)"/></marker></defs>
+  ${t(70,18,'Domain',1)}${t(250,18,'Codomain',1)}${t(160,48,'f')}
+  <ellipse cx="70" cy="130" rx="55" ry="95" ${on(mode=='domain')}/><ellipse cx="250" cy="130" rx="55" ry="95" ${on(mode=='codomain')}/>`;
+  if(mode=='range') g+=`<rect x="224" y="62" width="52" height="108" rx="10" ${on(true)}/>${t(250,244,'Shaded: range',1)}`;
+  [1,2,3].forEach((n,i)=>{const y=80+i*36;
+    g+=t(70,y+5,n)+t(250,y+5,n*10)+`<line x1="85" y1="${y}" x2="228" y2="${y}" stroke="var(--accent)" stroke-width="${mode=='function'?3:1.5}" marker-end="url(#h)"/>`});
+  return g+t(70,190,'…')+t(235,197,'…')+t(265,194,'3')+'</svg>';
+}
+
+const info=(title,body,go='Next')=>({html:`<h1>${title}</h1>${body}<button class="go" data-next>${go}</button>`});
+const mcq=(q,options,right,why)=>({q,options,right,why});
+
+const steps=[
+ {html:`<h1>Taxi fare</h1><p>A taxi charges ₹10 per km.</p><label for="f">Write a formula for the total price of x km.</label><input id="f" autocomplete="off"><button class="go" data-formula>Submit</button><p id="err" role="alert"></p>`},
+ info('Function',`<p id="mine"></p><p><b>f(x) = 10x</b></p><p>Put in the distance x. You get the price f(x).</p><p>If x = 3 km, f(3) = 10 × 3 = ₹30.</p>${diagram('function')}${key('A function gives exactly one output for each allowed input.')}`),
+ mcq('Choose the correct answer.',['A function takes an input and gives exactly one output.','A function takes an input and can give more than one output.'],0,'A function takes an input and gives exactly one output. Not more. Not less.'),
+ info('Domain',`<p>We choose which inputs a function allows. That set is its <b>domain</b>.</p><p>If the domain is ℕ = {1, 2, 3, …}, then 2 is allowed. 1.5 is not, because it is not in ℕ.</p>${diagram('domain')}${key('Domain: the set of all allowed inputs.')}`),
+ mcq('The domain of f is ℤ (the integers). Choose the correct answer.',['The input can be 1.5.','The input cannot be 1.5.'],1,'The domain is ℤ, and 1.5 is not in ℤ. Only numbers in the domain are allowed, so 1.5 is not allowed as an input.'),
+ info('Codomain',`<p>We also choose a set that all outputs must belong to. That set is the <b>codomain</b>.</p><p>If the codomain is ℕ, every output must be in ℕ.</p>${diagram('codomain')}${key('Codomain: the set where outputs are allowed to land.')}`),
+ mcq('What is the codomain?',['The set of outputs we actually get.','The set of all allowed outputs.'],1,'The codomain is the set of all allowed outputs. Every output must be in it.'),
+ info('Range',`<p>Let the domain and codomain of f be ℕ.</p><p>The outputs are {10, 20, 30, …}.</p><p>3 is in the codomain, but no input gives 3. So 3 is not in the range.</p>${diagram('range')}${key('Range: the set of outputs you actually get.')}<p><b>Codomain:</b> allowed outputs.<br><b>Range:</b> actual outputs.</p><p>We write <b>f : X → Y</b><br>X is the domain. Y is the codomain.</p>`),
+ mcq('f(x) = 10x with domain ℕ. Which number is in the range?',['5','25','40'],2,'40 is in the range because f(4) = 40. No natural number gives 5 or 25.'),
+ {html:`<h1>Your own function</h1><label>Rule<input id="rule" placeholder="f(x) = …"></label><label>Domain<input id="dom"></label><label>Codomain<input id="cod"></label><button class="go" data-own>Save and compare</button><div id="sample" role="status"></div>`}
+];
+
+const el=document.getElementById('screen');
+function show(){
+  const st=steps[s.step];
+  if(st.q){
+    el.innerHTML=s.help
+     ?`<h1>Let’s understand it</h1>${key(st.why)}<button class="go" data-next>Next</button>`
+     :`<h1>Check yourself</h1><p>${st.q}</p>`+[...st.options,'I’m not sure. Explain it.'].map((o,i)=>`<button data-pick="${i}"><b>${'ABCD'[i]}.</b> ${o}</button>`).join('');
+  } else el.innerHTML=st.html;
+  if(s.step==1&&s.a.f) document.getElementById('mine').textContent='Your answer: '+s.a.f;
+  ['rule','dom','cod'].forEach(id=>{const i=document.getElementById(id);if(i)i.value=s.a[id]||''});
+  if(s.step==0) document.getElementById('f').value=s.a.f||'';
+  document.getElementById('bar').value=s.step;
+  document.getElementById('back').hidden=s.step==0&&!s.help;
+  save();scrollTo(0,0);
+}
+const next=()=>{s.step++;s.help=false;show()};
+el.onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const val=id=>document.getElementById(id).value.trim();
+  if('next' in b.dataset) next();
+  else if('pick' in b.dataset){if(+b.dataset.pick==steps[s.step].right)next();else{s.help=true;show()}}
+  else if('formula' in b.dataset){
+    if(!val('f')){document.getElementById('err').textContent='Write your formula first.';return}
+    s.a.f=val('f');next()}
+  else if('own' in b.dataset){
+    const out=document.getElementById('sample');
+    ['rule','dom','cod'].forEach(id=>s.a[id]=val(id));save();
+    if(!s.a.rule||!s.a.dom||!s.a.cod){out.textContent='Fill in all three boxes first.';return}
+    document.getElementById('bar').value=9;
+    out.innerHTML=`<p><b>Sample answer</b><br>f(x) = x + 2<br>Domain: ℕ<br>Codomain: ℕ</p>${key('Check yours: does every input in your domain give exactly one output, and is that output in your codomain?')}<p>Saved. Come back in a few days and explain function, domain, codomain and range without looking.</p>`}
+};
+document.getElementById('back').onclick=()=>{if(s.help)s.help=false;else s.step--;show()};
+document.getElementById('reset').onclick=()=>{s={step:0,help:false,a:{}};show()};
+if(!steps[s.step])s.step=0;
+show();
+</script>
+</body>
+</html>
